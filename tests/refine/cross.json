@@ -1,0 +1,85 @@
+{
+  "name": "Cross",
+  "phases": [
+    {
+      "id": "P1",
+      "name": "One",
+      "status": "pending"
+    },
+    {
+      "id": "P2",
+      "name": "Two",
+      "status": "pending",
+      "dependsOn": [
+        "P1"
+      ]
+    },
+    {
+      "id": "P3",
+      "name": "Three",
+      "status": "pending",
+      "blockedBy": "waiting on the vendor"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "X-001",
+      "title": "X-001",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "phase": "P1"
+    },
+    {
+      "id": "X-002",
+      "title": "X-002",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "phase": "P2",
+      "dependsOn": [
+        "P1"
+      ]
+    },
+    {
+      "id": "X-003",
+      "title": "X-003",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "phase": "P2"
+    },
+    {
+      "id": "X-004",
+      "title": "X-004",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "phase": "P2",
+      "dependsOn": [
+        "X-001"
+      ]
+    },
+    {
+      "id": "X-005",
+      "title": "X-005",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "phase": "P3"
+    },
+    {
+      "id": "X-006",
+      "title": "X-006",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      }
+    }
+  ]
+}

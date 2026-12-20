@@ -1,0 +1,39 @@
+{
+  "name": "Mece",
+  "phases": [
+    {
+      "id": "P0",
+      "name": "Empty",
+      "status": "pending"
+    },
+    {
+      "id": "P1",
+      "name": "Under",
+      "status": "pending",
+      "prioritization": {
+        "effort": 10
+      },
+      "estimatedHours": "3-4 hours"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "M-001",
+      "title": "M-001",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 2
+      },
+      "phase": "P1"
+    },
+    {
+      "id": "M-002",
+      "title": "M-002",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 3
+      },
+      "phase": "P1"
+    }
+  ]
+}

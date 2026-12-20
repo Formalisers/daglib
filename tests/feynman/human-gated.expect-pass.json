@@ -1,0 +1,53 @@
+{
+ "name": "human-gated",
+ "title": "human-gated",
+ "nodes": [
+  {
+   "id": "t",
+   "effect": "wait",
+   "label": "t",
+   "source": "x::y"
+  },
+  {
+   "id": "d",
+   "effect": "reversible",
+   "label": "d",
+   "source": "x::y"
+  },
+  {
+   "id": "ask",
+   "effect": "wait",
+   "label": "ask",
+   "source": "x::y"
+  },
+  {
+   "id": "send",
+   "effect": "irreversible",
+   "label": "send",
+   "source": "x::y"
+  }
+ ],
+ "edges": [
+  {
+   "from": "t",
+   "to": "d",
+   "decider": "model",
+   "label": "t to d",
+   "source": "x::y"
+  },
+  {
+   "from": "d",
+   "to": "ask",
+   "decider": "code",
+   "label": "d to ask",
+   "source": "x::y"
+  },
+  {
+   "from": "ask",
+   "to": "send",
+   "decider": "human",
+   "label": "ask to send",
+   "source": "x::y"
+  }
+ ]
+}

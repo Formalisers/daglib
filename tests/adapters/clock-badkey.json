@@ -1,0 +1,14 @@
+{
+  "name": "ClockBadKey",
+  "requirements": [
+    {
+      "id": "K-001",
+      "title": "K-001",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "dueBy": "2026-10-01"
+    }
+  ]
+}

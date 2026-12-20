@@ -1,0 +1,65 @@
+{
+  "name": "Subs",
+  "requirements": [
+    {
+      "id": "S-001",
+      "title": "S-001",
+      "status": "in-progress",
+      "prioritization": {
+        "effort": 5
+      },
+      "subtasks": [
+        {
+          "id": "a",
+          "title": "a",
+          "status": "completed",
+          "prioritization": {
+            "effort": 2
+          }
+        },
+        {
+          "id": "b",
+          "title": "b",
+          "status": "not-started",
+          "effort": 2
+        },
+        {
+          "id": "c",
+          "title": "c"
+        }
+      ]
+    },
+    {
+      "id": "S-002",
+      "title": "S-002",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "children": [
+        "free text one",
+        "free text two"
+      ]
+    },
+    {
+      "id": "S-003",
+      "title": "S-003",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "subtasks": [
+        {
+          "id": "x",
+          "status": "done",
+          "effort": 1
+        },
+        {
+          "id": "x",
+          "status": "done",
+          "effort": 1
+        }
+      ]
+    }
+  ]
+}

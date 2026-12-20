@@ -1,0 +1,27 @@
+{
+ "name": "model-sends",
+ "title": "model-sends",
+ "nodes": [
+  {
+   "id": "t",
+   "effect": "wait",
+   "label": "t",
+   "source": "x::y"
+  },
+  {
+   "id": "send",
+   "effect": "irreversible",
+   "label": "send",
+   "source": "x::y"
+  }
+ ],
+ "edges": [
+  {
+   "from": "t",
+   "to": "send",
+   "decider": "model",
+   "label": "t to send",
+   "source": "x::y"
+  }
+ ]
+}

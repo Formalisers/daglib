@@ -1,0 +1,16 @@
+{
+  "name": "Unknown",
+  "requirements": [
+    {
+      "id": "U-001",
+      "title": "U-001",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "dependsOn": [
+        "tests/forest/nowhere.json#N-001"
+      ]
+    }
+  ]
+}

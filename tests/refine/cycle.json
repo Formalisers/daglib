@@ -1,0 +1,33 @@
+{
+  "name": "Cycle",
+  "phases": [
+    {
+      "id": "P1",
+      "name": "One",
+      "status": "pending",
+      "dependsOn": [
+        "C-001"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "C-001",
+      "title": "C-001",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "phase": "P1"
+    },
+    {
+      "id": "C-002",
+      "title": "C-002",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "phase": "P1"
+    }
+  ]
+}

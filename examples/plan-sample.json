@@ -1,0 +1,18 @@
+{
+  "slots": [
+    { "id": "s0", "capMin": 150 },
+    { "id": "s1", "capMin": 150 },
+    { "id": "s2", "capMin": 150 }
+  ],
+  "tasks": [
+    { "id": "T-070", "durMin": 150, "deps": [], "deadlineSlot": null },
+    { "id": "T-071", "durMin": 150, "deps": ["T-070"], "deadlineSlot": "s2" },
+    { "id": "T-072", "durMin": 90,  "deps": ["T-071"], "deadlineSlot": null }
+  ],
+  "scheduled": ["T-070", "T-071", "T-072"],
+  "pieces": [
+    { "task": "T-070", "slot": "s0", "min": 150 },
+    { "task": "T-071", "slot": "s1", "min": 150 },
+    { "task": "T-072", "slot": "s2", "min": 90 }
+  ]
+}

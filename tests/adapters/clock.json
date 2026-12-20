@@ -1,0 +1,101 @@
+{
+  "name": "Clock",
+  "requirements": [
+    {
+      "id": "C-001",
+      "title": "C-001",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 2
+      },
+      "due": "2026-10-01"
+    },
+    {
+      "id": "C-002",
+      "title": "C-002",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 3
+      },
+      "dependsOn": [
+        "C-001"
+      ]
+    },
+    {
+      "id": "C-003",
+      "title": "C-003",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "dependsOn": [
+        "C-002"
+      ],
+      "deadline": "2026-10-03"
+    },
+    {
+      "id": "C-004",
+      "title": "C-004",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "dueDate": "2026-10-02"
+    },
+    {
+      "id": "C-005",
+      "title": "C-005",
+      "status": "done",
+      "prioritization": {
+        "effort": 1
+      },
+      "due": "2020-01-01"
+    },
+    {
+      "id": "C-006",
+      "title": "C-006",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "deadline": "TBC"
+    },
+    {
+      "id": "C-007",
+      "title": "C-007",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "due": "2026-10-10",
+      "targetDate": "2026-10-11"
+    },
+    {
+      "id": "C-008",
+      "title": "C-008",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "targetGA": 30
+    },
+    {
+      "id": "C-009",
+      "title": "C-009",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "targetVersion": "v2"
+    },
+    {
+      "id": "C-010",
+      "title": "C-010",
+      "status": "deferred",
+      "prioritization": {
+        "effort": 5
+      },
+      "due": "2026-09-01"
+    }
+  ]
+}

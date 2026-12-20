@@ -1,0 +1,16 @@
+{
+  "name": "CycleX",
+  "requirements": [
+    {
+      "id": "X-001",
+      "title": "X-001",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "dependsOn": [
+        "tests/forest/cycle-y.json#Y-001"
+      ]
+    }
+  ]
+}

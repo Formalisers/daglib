@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/daglib/docs/contract/checkplan-input.schema.json",
+  "title": "checkplan input, contract 1.0",
+  "description": "The plan an external planner hands to checkplan. Slots are in time order; tasks may be in any order (built into a DAG by Kahn's algorithm, fail-closed). Any id that resolves to no task or slot, a duplicate id, or a cycle is a structural failure: exit 2, nothing on stdout.",
+  "type": "object",
+  "required": ["slots", "tasks", "scheduled", "pieces"],
+  "properties": {
+    "slots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "capMin"],
+        "properties": {
+          "id": { "type": "string" },
+          "capMin": { "type": "integer", "minimum": 0, "description": "Capacity of the slot, in the planner's unit (minutes, or attention units)." }
+        },
+        "additionalProperties": true
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "durMin"],
+        "properties": {
+          "id": { "type": "string" },
+          "durMin": { "type": "integer", "minimum": 0 },
+          "deps": { "type": "array", "items": { "type": "string" }, "description": "Task ids that must be finished, in earlier slots, before any piece of this task; absent means none." },
+          "deadlineSlot": { "type": ["string", "null"], "description": "The last slot in which the task may still have a piece; absent or null means no deadline." }
+        },
+        "additionalProperties": true
+      }
+    },
+    "scheduled": { "type": "array", "items": { "type": "string" }, "description": "Task ids the plan claims to cover in full; every other task must have no piece." },
+    "pieces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["task", "slot", "min"],
+        "properties": {
+          "task": { "type": "string" },
+          "slot": { "type": "string" },
+          "min": { "type": "integer", "minimum": 0 }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

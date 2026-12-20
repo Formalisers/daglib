@@ -1,0 +1,85 @@
+{
+  "name": "Resource",
+  "requirements": [
+    {
+      "id": "R-001",
+      "title": "R-001",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "owner": "Owner"
+    },
+    {
+      "id": "R-002",
+      "title": "R-002",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "blockerKind": "owner-gated"
+    },
+    {
+      "id": "R-003",
+      "title": "R-003",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      }
+    },
+    {
+      "id": "R-004",
+      "title": "R-004",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "owner": "Team A + Team B"
+    },
+    {
+      "id": "R-005",
+      "title": "R-005",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "dependsOn": [
+        "R-001",
+        "R-004"
+      ]
+    },
+    {
+      "id": "R-006",
+      "title": "R-006",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "blockerKind": "partner",
+      "dependsOn": [
+        "R-002"
+      ]
+    },
+    {
+      "id": "R-007",
+      "title": "R-007",
+      "status": "done",
+      "prioritization": {
+        "effort": 1
+      },
+      "owner": "Partner"
+    },
+    {
+      "id": "R-008",
+      "title": "R-008",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "blockerKind": "external",
+      "dependsOn": [
+        "R-007"
+      ]
+    }
+  ]
+}

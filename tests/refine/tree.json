@@ -1,0 +1,76 @@
+{
+  "name": "Tree",
+  "phases": [
+    {
+      "id": "P1",
+      "name": "Foundations",
+      "status": "completed",
+      "prioritization": {
+        "effort": 5
+      }
+    },
+    {
+      "id": "P2",
+      "name": "Build",
+      "status": "pending",
+      "requirements": [
+        "T-003",
+        "T-004"
+      ]
+    },
+    {
+      "id": "P3",
+      "name": "Later",
+      "status": "planned"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "T-001",
+      "title": "T-001",
+      "status": "completed",
+      "prioritization": {
+        "effort": 2
+      },
+      "phase": "P1"
+    },
+    {
+      "id": "T-002",
+      "title": "T-002",
+      "status": "completed",
+      "prioritization": {
+        "effort": 3
+      },
+      "phase": "P1"
+    },
+    {
+      "id": "T-003",
+      "title": "T-003",
+      "status": "in-progress",
+      "prioritization": {
+        "effort": 4
+      },
+      "phase": "P2",
+      "dependsOn": [
+        "T-001"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "T-004",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "phase": "P2"
+    },
+    {
+      "id": "T-005",
+      "title": "T-005",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      }
+    }
+  ]
+}

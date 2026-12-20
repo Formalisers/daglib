@@ -1,0 +1,6 @@
+{
+  "slots": [ { "id": "s0", "capMin": 150 } ],
+  "tasks": [ { "id": "T-001", "durMin": 60, "deps": ["T-999"], "deadlineSlot": null } ],
+  "scheduled": ["T-001"],
+  "pieces": [ { "task": "T-001", "slot": "s0", "min": 60 } ]
+}

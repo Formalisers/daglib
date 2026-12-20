@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/daglib/docs/contract/checkplan-output.schema.json",
+  "title": "checkplan output, contract 1.0",
+  "description": "The certificate checkplan writes to stdout. Exit codes: 0 valid (every check passed); 1 invalid (checked, at least one of capacityOK, coverageOK, precedenceOK is false; valid is false); 2 usage error or structural problem (unreadable file, bad JSON, dangling id, duplicate id, cycle, unknown slot), nothing on stdout. valid, capacityOK, coverageOK and precedenceOK are DAGlib.Schedule.Slotted's validB, capacityOKB, coverageOKB and precedenceOKB; violations and deadlineMisses are diagnostics from the same proved building blocks.",
+  "type": "object",
+  "required": ["schemaVersion", "valid", "capacityOK", "coverageOK", "precedenceOK", "violations", "deadlineMisses", "scheduledMin", "capacityMin"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "valid": { "type": "boolean", "description": "capacityOK and coverageOK and precedenceOK. Deadline misses do not affect it." },
+    "capacityOK": { "type": "boolean", "description": "No slot holds more piece minutes than its capMin." },
+    "coverageOK": { "type": "boolean", "description": "Every scheduled task's pieces sum to its durMin; every other task has no piece." },
+    "precedenceOK": { "type": "boolean", "description": "Every piece of a task lies in a later slot than every piece of each dependency, and every dependency is scheduled." },
+    "violations": { "type": "array", "items": { "type": "string" }, "description": "Human-readable diagnostics, one per failed slot, task or piece; empty when valid." },
+    "deadlineMisses": { "type": "array", "items": { "type": "string" }, "description": "Ids of scheduled tasks with a piece after their deadlineSlot." },
+    "scheduledMin": { "type": "integer", "minimum": 0, "description": "Sum of durMin over scheduled tasks." },
+    "capacityMin": { "type": "integer", "minimum": 0, "description": "Sum of capMin over slots." }
+  },
+  "additionalProperties": true
+}

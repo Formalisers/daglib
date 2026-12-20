@@ -1,0 +1,94 @@
+{
+  "name": "Status",
+  "requirements": [
+    {
+      "id": "S-001",
+      "title": "S-001",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      }
+    },
+    {
+      "id": "S-002",
+      "title": "S-002",
+      "status": "complete",
+      "prioritization": {
+        "effort": 1
+      }
+    },
+    {
+      "id": "S-003",
+      "title": "S-003",
+      "status": "superseded-by-something-else",
+      "prioritization": {
+        "effort": 1
+      }
+    },
+    {
+      "id": "S-004",
+      "title": "S-004",
+      "status": "todo",
+      "prioritization": {
+        "effort": 1
+      },
+      "dependsOn": [
+        "S-002"
+      ]
+    },
+    {
+      "id": "S-005",
+      "title": "S-005",
+      "status": "DONE",
+      "prioritization": {
+        "effort": 1
+      }
+    },
+    {
+      "id": "S-006",
+      "title": "S-006",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "dependsOn": [
+        "S-003"
+      ]
+    },
+    {
+      "id": "S-007",
+      "title": "S-007",
+      "status": "whatever-unknown",
+      "prioritization": {
+        "effort": 1
+      }
+    },
+    {
+      "id": "S-008",
+      "title": "S-008",
+      "status": "blocked",
+      "prioritization": {
+        "effort": 1
+      }
+    },
+    {
+      "id": "S-009",
+      "title": "S-009",
+      "status": "parked",
+      "prioritization": {
+        "effort": 8
+      }
+    },
+    {
+      "id": "S-010",
+      "title": "S-010",
+      "status": "in-progress",
+      "prioritization": {
+        "effort": 1
+      },
+      "dependsOn": [
+        "S-009"
+      ]
+    }
+  ]
+}

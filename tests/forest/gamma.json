@@ -1,0 +1,32 @@
+{
+  "name": "Gamma",
+  "requirements": [
+    {
+      "id": "C-001",
+      "title": "C-001",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      }
+    },
+    {
+      "id": "C-002",
+      "title": "C-002",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "externalDependsOn": [
+        "tests/forest/alpha.json#A-002"
+      ]
+    },
+    {
+      "id": "SHARED-001",
+      "title": "SHARED-001",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      }
+    }
+  ]
+}

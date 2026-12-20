@@ -1,0 +1,95 @@
+{
+  "name": "Alpha",
+  "requirements": [
+    {
+      "id": "A-001",
+      "title": "A-001",
+      "status": "done",
+      "prioritization": {
+        "effort": 1
+      }
+    },
+    {
+      "id": "A-002",
+      "title": "A-002",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 2
+      },
+      "dependsOn": [
+        "A-001"
+      ]
+    },
+    {
+      "id": "A-003",
+      "title": "A-003",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "blockedBy": "waiting for B-002 delivery"
+    },
+    {
+      "id": "A-004",
+      "title": "A-004",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "dependsOn": [
+        "tests/forest/gamma.json#C-001"
+      ]
+    },
+    {
+      "id": "A-005",
+      "title": "A-005",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "dependsOn": [
+        "SHARED-001"
+      ]
+    },
+    {
+      "id": "A-006",
+      "title": "A-006",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      }
+    },
+    {
+      "id": "A-007",
+      "title": "A-007",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "blockedBy": "tests/forest/gamma.json#SHARED-001 (not-started)."
+    },
+    {
+      "id": "A-008",
+      "title": "A-008",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "externalDependsOn": [
+        "tests/forest/beta.json#SHARED-001"
+      ],
+      "blockedBy": "SHARED-001 is pending"
+    },
+    {
+      "id": "A-009",
+      "title": "A-009",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "dependsOn": [
+        "forest/gamma.json#C-001"
+      ]
+    }
+  ]
+}

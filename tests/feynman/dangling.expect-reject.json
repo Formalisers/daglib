@@ -1,0 +1,21 @@
+{
+ "name": "dangling",
+ "title": "dangling",
+ "nodes": [
+  {
+   "id": "t",
+   "effect": "wait",
+   "label": "t",
+   "source": "x::y"
+  }
+ ],
+ "edges": [
+  {
+   "from": "t",
+   "to": "nowhere",
+   "decider": "code",
+   "label": "t to nowhere",
+   "source": "x::y"
+  }
+ ]
+}

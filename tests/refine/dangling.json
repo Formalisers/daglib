@@ -1,0 +1,72 @@
+{
+  "name": "Dangling",
+  "phases": [
+    {
+      "id": "P1",
+      "name": "One",
+      "status": "pending"
+    },
+    {
+      "id": "P2",
+      "name": "Two",
+      "status": "pending",
+      "requirements": [
+        "D-003",
+        "D-404"
+      ]
+    },
+    {
+      "name": "NoId",
+      "status": "pending",
+      "requirements": [
+        "D-004"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "D-001",
+      "title": "D-001",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "phase": "P9"
+    },
+    {
+      "id": "D-002",
+      "title": "D-002",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "phase": 2
+    },
+    {
+      "id": "D-003",
+      "title": "D-003",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "phase": "P1"
+    },
+    {
+      "id": "D-004",
+      "title": "D-004",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      }
+    },
+    {
+      "id": "D-005",
+      "title": "D-005",
+      "status": "not-started",
+      "prioritization": {
+        "effort": 1
+      },
+      "phase": "P1"
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/daglib/docs/contract/prd-dag-output.schema.json",
+  "title": "prd-dag output, contract 1.0",
+  "description": "Every JSON document prd-dag writes to stdout, single-file or forest mode. Exit codes: 0 the PRD (or forest) was analysed and passed its checks (a report); 1 a check failed: either a failure object (`error` names it) or a full report whose --workers schedule was uncertified or whose --strict-deadlines run missed a deadline; 2 usage error or unreadable/unparsable input, nothing on stdout. Consumers read keys, never text order or unlisted keys; new optional keys may appear without a version bump, a change to a documented key or exit code bumps schemaVersion.",
+  "oneOf": [
+    { "$ref": "#/$defs/report" },
+    { "$ref": "#/$defs/failure" }
+  ],
+  "$defs": {
+    "id": { "type": "string", "description": "A requirement id; in forest mode `path#id` with the path as given or relative to --forest-root." },
+    "idList": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+    "classMap": {
+      "type": "object",
+      "description": "Requirement ids keyed by resource class, classes in sorted order.",
+      "additionalProperties": { "$ref": "#/$defs/idList" }
+    },
+    "task": {
+      "type": "object",
+      "description": "One row per requirement, in topological order. est/lst/slack are in effort units of remaining work (a closed or parked requirement has duration 0). Forest rows add prdPath and reqId; single-file rows omit them.",
+      "required": ["id", "status", "duration", "est", "lst", "slack"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "status": { "type": "string", "description": "The status as spelled in the file." },
+        "duration": { "type": "integer", "minimum": 0 },
+        "est": { "type": "integer", "minimum": 0, "description": "Earliest start (CPM forward pass)." },
+        "lst": { "type": "integer", "minimum": 0, "description": "Latest start (CPM backward pass); lst >= est." },
+        "slack": { "type": "integer", "minimum": 0, "description": "lst - est; 0 on the critical path." },
+        "prdPath": { "type": "string" },
+        "reqId": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "unblockRow": {
+      "type": "object",
+      "description": "A planned requirement that is not ready: its tight chain back to the first ready requirement and what it waits on.",
+      "required": ["requirement", "via", "chain", "blockerKind", "blockerKindDefaulted", "waitingOn"],
+      "properties": {
+        "requirement": { "$ref": "#/$defs/id" },
+        "via": { "type": ["string", "null"], "description": "The ready requirement whose completion moves this one forward soonest; null if the chain reaches no ready requirement." },
+        "chain": { "$ref": "#/$defs/idList" },
+        "blockerKind": { "type": "string" },
+        "blockerKindDefaulted": { "type": "boolean" },
+        "waitingOn": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "status"],
+            "properties": { "id": { "$ref": "#/$defs/id" }, "status": { "type": "string" } },
+            "additionalProperties": true
+          }
+        },
+        "prdPath": { "type": "string" },
+        "reqId": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "externalBlocker": {
+      "type": "object",
+      "description": "A blocker text that names no requirement of the set: the requirement is never ready.",
+      "required": ["requirement", "blocker", "blockerKind"],
+      "properties": {
+        "requirement": { "$ref": "#/$defs/id" },
+        "blocker": { "type": "string" },
+        "blockerKind": { "type": "string" },
+        "prdPath": { "type": "string" },
+        "reqId": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "parallelBound": {
+      "type": "object",
+      "required": ["workers", "lowerBound", "greedyUpperBound"],
+      "properties": {
+        "workers": { "type": "integer", "minimum": 1 },
+        "lowerBound": { "type": "integer", "minimum": 0 },
+        "greedyUpperBound": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": true
+    },
+    "deadline": {
+      "type": "object",
+      "description": "Present only under --today: one row per requirement with remaining work and one agreed due date.",
+      "required": ["task", "due", "finishNoEarlierThan", "finishNoLaterThan", "verdict"],
+      "properties": {
+        "task": { "$ref": "#/$defs/id" },
+        "due": { "type": "string" },
+        "finishNoEarlierThan": { "type": "string" },
+        "finishNoLaterThan": { "type": "string" },
+        "verdict": { "type": "string", "enum": ["ok", "atRisk", "missed"] },
+        "prdPath": { "type": "string" },
+        "reqId": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "file": {
+      "type": "object",
+      "required": ["path", "name", "requirements", "hasRequirements"],
+      "properties": {
+        "path": { "type": "string" },
+        "name": { "type": "string" },
+        "requirements": { "type": "integer", "minimum": 0 },
+        "hasRequirements": { "type": "boolean" }
+      },
+      "additionalProperties": true
+    },
+    "crossPrdEdge": {
+      "type": "object",
+      "required": ["from", "to"],
+      "properties": { "from": { "$ref": "#/$defs/id" }, "to": { "$ref": "#/$defs/id" } },
+      "additionalProperties": true
+    },
+    "ambiguous": {
+      "type": "object",
+      "description": "A reference that resolves to more than one requirement; the referring requirement is never ready.",
+      "required": ["requirement", "prdPath", "reqId", "reference", "candidates", "role"],
+      "properties": {
+        "requirement": { "$ref": "#/$defs/id" },
+        "prdPath": { "type": "string" },
+        "reqId": { "type": "string" },
+        "reference": { "type": "string" },
+        "candidates": { "$ref": "#/$defs/idList" },
+        "role": { "type": "string", "enum": ["dependency", "blocker", "blocks"] }
+      },
+      "additionalProperties": true
+    },
+    "level": {
+      "type": "object",
+      "description": "Present only when a file declares a level: a phase or a requirement with subtasks, with progress computed from its members.",
+      "required": ["kind", "id", "name", "children", "done", "total", "computedProgress", "storedProgress", "storedStatus", "drift", "remainingWork", "totalWork", "ready", "readyChildren", "held", "deps", "dependants"],
+      "properties": {
+        "kind": { "type": "string" },
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "children": { "type": "array", "items": { "type": "string" } },
+        "done": { "type": "integer", "minimum": 0 },
+        "total": { "type": "integer", "minimum": 0 },
+        "computedProgress": { "type": ["string", "null"] },
+        "storedProgress": { "type": ["string", "null"] },
+        "storedStatus": { "type": ["string", "null"] },
+        "drift": { "type": ["boolean", "null"], "description": "true when stored and computed progress disagree; null when either is absent." },
+        "remainingWork": { "type": "integer", "minimum": 0 },
+        "totalWork": { "type": "integer", "minimum": 0 },
+        "ready": { "type": "boolean" },
+        "readyChildren": { "type": "array", "items": { "type": "string" } },
+        "held": { "type": "boolean" },
+        "deps": { "type": "array", "items": { "type": "string" } },
+        "dependants": { "type": "array", "items": { "type": "string" } },
+        "prdPath": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "danglingLevelRef": {
+      "type": "object",
+      "required": ["kind", "from", "fromKind", "reference", "reason"],
+      "properties": {
+        "kind": { "type": "string" },
+        "from": { "type": "string" },
+        "fromKind": { "type": "string" },
+        "prdPath": { "type": "string" },
+        "reason": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "nonCanonicalStatus": {
+      "type": "object",
+      "description": "Present only when a status is not spelled canonically: the spelling, the phase it was read as, and the ids carrying it.",
+      "required": ["status", "phase", "held", "unknown", "ids"],
+      "properties": {
+        "status": { "type": "string" },
+        "phase": { "type": "string" },
+        "held": { "type": "boolean" },
+        "unknown": { "type": "boolean", "description": "true when the spelling is not in the table and was read as pending under --allow-unknown-status." },
+        "ids": { "type": "array", "items": { "type": "string" } },
+        "prdPath": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "report": {
+      "type": "object",
+      "description": "A successful analysis (exit 0), or exit 1 when --workers found no certified schedule or --strict-deadlines saw a miss.",
+      "required": ["schemaVersion", "source", "name", "remainingMakespan", "order", "ready", "critical", "criticalChain", "parallelBounds", "unblock", "listSchedule", "parked", "doneWithOpenDependencies", "blockedByAbandonedDependency", "defaultedDuration", "externalDependencies", "externalBlockers", "unknownBlocksTargets", "tasks", "readyBy", "waitingOnBy"],
+      "properties": {
+        "schemaVersion": { "const": "1.0" },
+        "source": { "type": "string" },
+        "name": { "type": "string" },
+        "remainingMakespan": { "type": "integer", "minimum": 0 },
+        "order": { "$ref": "#/$defs/idList" },
+        "ready": { "$ref": "#/$defs/idList", "description": "Remaining work, not held, every dependency done, nothing external or ambiguous outstanding." },
+        "critical": { "$ref": "#/$defs/idList" },
+        "criticalChain": { "$ref": "#/$defs/idList" },
+        "parallelBounds": { "type": "array", "items": { "$ref": "#/$defs/parallelBound" } },
+        "width": { "type": "object", "description": "Optional (added without a version bump): the width of the tasks with work left, reported only when its certificate passes DAGlib.Order.Width WidthCert.check (check_spec). No feasible schedule runs more of these tasks at once than width, so more parallel agents than width cannot help. antichain is a largest set of tasks none of which depends on another; chains cover every task with work left. Uncertified: certified false, width null.", "required": ["certified", "width"], "properties": { "certified": { "type": "boolean" }, "width": { "type": ["integer", "null"], "minimum": 0 }, "tasksWithWorkLeft": { "type": "integer", "minimum": 0 }, "antichain": { "$ref": "#/$defs/idList" }, "chains": { "type": "array", "items": { "$ref": "#/$defs/idList" } } } },
+        "unblock": { "type": "array", "items": { "$ref": "#/$defs/unblockRow" } },
+        "listSchedule": { "type": ["object", "null"], "description": "null unless --workers N was given." },
+        "parked": { "$ref": "#/$defs/idList", "description": "Deferred or on-hold requirements: open, not remaining, never ready." },
+        "doneWithOpenDependencies": { "$ref": "#/$defs/idList" },
+        "blockedByAbandonedDependency": { "$ref": "#/$defs/idList" },
+        "defaultedDuration": { "$ref": "#/$defs/idList" },
+        "externalDependencies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["requirement", "dependsOn"],
+            "properties": { "requirement": { "$ref": "#/$defs/id" }, "dependsOn": { "type": "string" } },
+            "additionalProperties": true
+          }
+        },
+        "externalBlockers": { "type": "array", "items": { "$ref": "#/$defs/externalBlocker" } },
+        "unknownBlocksTargets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["requirement", "blocks"],
+            "properties": { "requirement": { "$ref": "#/$defs/id" }, "blocks": { "type": "string" } },
+            "additionalProperties": true
+          }
+        },
+        "tasks": { "type": "array", "items": { "$ref": "#/$defs/task" } },
+        "readyBy": { "$ref": "#/$defs/classMap" },
+        "waitingOnBy": { "$ref": "#/$defs/classMap" },
+        "nonCanonicalStatuses": { "type": "array", "items": { "$ref": "#/$defs/nonCanonicalStatus" } },
+        "today": { "type": "string" },
+        "deadlines": { "type": "array", "items": { "$ref": "#/$defs/deadline" } },
+        "deadlineCounts": {
+          "type": "object",
+          "required": ["ok", "atRisk", "missed"],
+          "properties": {
+            "ok": { "type": "integer", "minimum": 0 },
+            "atRisk": { "type": "integer", "minimum": 0 },
+            "missed": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": true
+        },
+        "levels": { "type": "array", "items": { "$ref": "#/$defs/level" } },
+        "danglingLevelRefs": { "type": "array", "items": { "$ref": "#/$defs/danglingLevelRef" } },
+        "mode": { "const": "forest" },
+        "root": { "type": ["string", "null"] },
+        "files": { "type": "array", "items": { "$ref": "#/$defs/file" } },
+        "unreadable": { "type": "array", "items": { "type": "string" } },
+        "crossPrdEdges": { "type": "array", "items": { "$ref": "#/$defs/crossPrdEdge" } },
+        "ambiguous": { "type": "array", "items": { "$ref": "#/$defs/ambiguous" } }
+      },
+      "additionalProperties": true,
+      "if": { "required": ["mode"] },
+      "then": {
+        "description": "Forest mode: the census and cross-file keys are present and every task row carries its origin.",
+        "required": ["mode", "root", "files", "unreadable", "crossPrdEdges", "ambiguous"],
+        "properties": {
+          "tasks": { "type": "array", "items": { "type": "object", "required": ["prdPath", "reqId"], "additionalProperties": true } }
+        }
+      }
+    },
+    "failure": {
+      "type": "object",
+      "description": "A checked failure (exit 1): the PRD could not be scheduled and `error` says why; the other keys depend on the error.",
+      "required": ["schemaVersion", "error"],
+      "properties": {
+        "schemaVersion": { "const": "1.0" },
+        "error": {
+          "type": "string",
+          "enum": ["cycle", "dangling-dependencies", "duplicate-ids", "internal", "unknown-status", "missing-effort", "unrecognised-due-key", "unrecognised-dependency-key"]
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

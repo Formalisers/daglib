@@ -50,7 +50,7 @@ Schedule.CPM     Critical Path Method as a certificate: earliest start is
                  polynomial while proofs use the simple definitions.
 Schedule.Slotted Resource-constrained schedule checker: capacity, coverage and
                  precedence are decidable, each with a `Bool` checker and a
-                 reflection lemma. A checker, not a solver — the NP-hard part
+                 reflection lemma. A checker, not a solver: the NP-hard part
                  runs outside Lean; `Valid` certifies its answer.
 Examples.Project A five-task plan, every number checked by `decide`.
 Examples.Slotted A three-task slotted plan: one valid, one over capacity, one
@@ -109,6 +109,32 @@ arrows, so each arrow should cite its source.
   injectivity hypothesis on theorems that need it. `Audit.lean` checks every
   theorem in the `DAGlib` namespace and fails on anything outside Lean's
   standard three axioms (so `sorry`, `native_decide` and user axioms fail).
+
+## What prd.json is
+
+A `prd.json` holds a project's requirements as data: one JSON object per
+requirement, in a `requirements` array. prd-dag reads these fields:
+
+- `id` (unique) and `title` (used only as the Gantt label);
+- `status`, mapped to a phase: pending, active, done (the only status that
+  unblocks dependants), parked or dropped (`DAGlibTools/StatusMap.lean`);
+- dependencies, of three kinds: dependency keys (`dependsOn`: ids that must
+  be done first), blocker keys (`blockedBy`: an id, or free text naming no
+  id, which is an external blocker, with `blockerKind` saying who can clear
+  it) and the reverse key `blocks`;
+- `prioritization.effort`, the duration in effort units;
+- optionally `due` (an ISO date, read under `--today`), `owner`, and
+  `doneCheck`: a machine-checkable done test, such as a command that exits 0
+  exactly when the requirement is done. prd-dag does not run it; it is what
+  makes `done` checkable rather than asserted.
+
+The exact shape is [docs/contract/prd-input.schema.json](docs/contract/prd-input.schema.json),
+and [examples/prd/example.prd.json](examples/prd/example.prd.json) is a small
+invented plan that validates against it and runs through prd-dag with no
+flags. Any tool, or a person, can write the file. In practice a standardiser
+fills missing fields and checks that each requirement has a machine-checkable
+done test before the file is analysed; a public version is planned in
+Formalisers/lean-prd.
 
 ## Run it on a prd.json
 
@@ -170,7 +196,10 @@ effort goes to what moved:
 `prd-dag` and `checkplan` write JSON with a top-level `schemaVersion`
 (currently `"1.0"`). The keys and exit codes a consumer may rely on are the
 JSON Schemas under [docs/contract/](docs/contract/): `prd-dag-output`,
-`checkplan-input`, `checkplan-output`. Exit codes: prd-dag 0 analysed, 1 a
+`checkplan-input`, `checkplan-output`. The input side of prd-dag is
+`prd-input` (what a prd.json must look like), with
+`examples/prd/example.prd.json` as its worked example; `check.sh` validates
+the example against it and runs prd-dag on it. Exit codes: prd-dag 0 analysed, 1 a
 check failed (a failure object with `error`, or a report whose `--workers`
 schedule was uncertified or `--strict-deadlines` missed), 2 usage or
 unreadable input; checkplan 0 valid, 1 invalid, 2 structural (dangling id,

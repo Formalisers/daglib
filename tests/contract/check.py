@@ -9,10 +9,12 @@ pins, and exit with the documented code; a run documented as exit 2 must write
 nothing to stdout. The corpus is every fixture the other gates use
 (tests/forest, tests/adapters, tests/refine, examples) plus
 tests/contract/plan-structural.json (a dangling dependency, exit 2).
+The input side: examples/prd/example.prd.json must validate against
+docs/contract/prd-input.schema.json and run through prd-dag with no flags.
 
 Validation is a stdlib-only validator over the JSON Schema subset the three
 schemas use (type, properties, required, additionalProperties, items, enum,
-const, minimum, $ref to a local $defs entry, oneOf, if/then). It fails closed
+const, minimum, pattern, $ref to a local $defs entry, oneOf, if/then). It fails closed
 on any other keyword, so a schema cannot grow past what is checked without
 this file growing too. When the `jsonschema` package is importable the same
 documents are validated a second time with its Draft 2020-12 validator and
@@ -29,7 +31,7 @@ PRD_DAG, CHECKPLAN = sys.argv[1], sys.argv[2]
 SCHEMAS = "docs/contract"
 IGNORED = {"$schema", "$id", "title", "description", "$defs", "examples", "$comment"}
 SUPPORTED = {"type", "properties", "required", "additionalProperties", "items", "enum",
-             "const", "minimum", "$ref", "oneOf", "if", "then"}
+             "const", "minimum", "pattern", "$ref", "oneOf", "if", "then"}
 
 
 def check(cond, msg):
@@ -83,6 +85,8 @@ def validate(inst, schema, root, path="$"):
         raise Invalid(f"{path}: {inst!r} not in {schema['enum']}")
     if "minimum" in schema and isinstance(inst, (int, float)) and not isinstance(inst, bool) and inst < schema["minimum"]:
         raise Invalid(f"{path}: {inst} < minimum {schema['minimum']}")
+    if "pattern" in schema and isinstance(inst, str) and not re.search(schema["pattern"], inst):
+        raise Invalid(f"{path}: {inst!r} does not match {schema['pattern']!r}")
     if isinstance(inst, dict):
         for k in schema.get("required", []):
             if k not in inst:
@@ -127,10 +131,12 @@ def load_schema(name):
 PRD_SCHEMA = load_schema("prd-dag-output")
 CP_IN_SCHEMA = load_schema("checkplan-input")
 CP_OUT_SCHEMA = load_schema("checkplan-output")
+PRD_IN_SCHEMA = load_schema("prd-input")
+PRD_EXAMPLE = "examples/prd/example.prd.json"
 
 try:
     import jsonschema  # optional cross-check; absent in CI
-    for s in (PRD_SCHEMA, CP_IN_SCHEMA, CP_OUT_SCHEMA):
+    for s in (PRD_SCHEMA, CP_IN_SCHEMA, CP_OUT_SCHEMA, PRD_IN_SCHEMA):
         jsonschema.Draft202012Validator.check_schema(s)
     CROSS = "stdlib validator + jsonschema Draft 2020-12 cross-check (metaschema ok)"
 except ImportError:
@@ -175,6 +181,7 @@ def run(binary, *args):
     return r.returncode, r.stdout, r.stderr
 # (args, expected exit code): the fixture corpus of the other gates.
 PRD_RUNS = [
+    ([PRD_EXAMPLE], 0),
     (["tests/refine/tree.json"], 0),
     (["tests/forest/beta.json"], 0),
     (["--forest", "tests/forest/alpha.json", "tests/forest/beta.json", "tests/forest/gamma.json"], 0),
@@ -233,6 +240,16 @@ for args, want in CP_RUNS:
     seen["checkplan"] += 1
 check(all(seen.values()), f"the corpus must exercise every shape: {seen}")
 
+# Input side: the example is a valid prd.json, and prd-dag reads it as such.
+example = json.load(open(PRD_EXAMPLE))
+conforms(example, PRD_IN_SCHEMA, f"{PRD_EXAMPLE} as prd-dag input")
+ex_out = json.loads(run(PRD_DAG, PRD_EXAMPLE)[1])
+check(ex_out["ready"] == ["WEB-002", "WEB-003"] and ex_out["parked"] == ["WEB-006"]
+      and [b["requirement"] for b in ex_out["externalBlockers"]] == ["WEB-004"],
+      f"{PRD_EXAMPLE}: ready/parked/externalBlockers changed: {ex_out['ready']}, {ex_out['parked']}")
+reqs = example["requirements"]
+pending = next(q for q in reqs if q["status"] == "not-started")
+
 # Non-vacuity: planted defects are rejected.
 good = json.loads(run(PRD_DAG, "tests/refine/tree.json")[1])
 rejects({k: v for k, v in good.items() if k != "ready"}, PRD_SCHEMA, "report without ready")
@@ -245,7 +262,15 @@ rejects({k: v for k, v in cp.items() if k != "valid"}, CP_OUT_SCHEMA, "checkplan
 rejects({**cp, "scheduledMin": -1}, CP_OUT_SCHEMA, "checkplan output with a negative total")
 plan = json.load(open("examples/plan-sample.json"))
 rejects({**plan, "pieces": [{"task": "T-070", "slot": "s0"}]}, CP_IN_SCHEMA, "piece without min")
+def with_req(changed):
+    return {**example, "requirements": [changed if q is pending else q for q in reqs]}
+rejects(with_req({k: v for k, v in pending.items() if k != "prioritization"}), PRD_IN_SCHEMA,
+        "pending requirement without effort")
+rejects(with_req({**pending, "status": "maybe"}), PRD_IN_SCHEMA, "requirement with an unknown status")
+rejects(with_req({**pending, "blockerKind": "someone"}), PRD_IN_SCHEMA, "requirement with an unlisted blockerKind")
+rejects(with_req({**pending, "due": "1 March"}), PRD_IN_SCHEMA, "requirement with a non-ISO due date")
+rejects(with_req({k: v for k, v in pending.items() if k != "id"}), PRD_IN_SCHEMA, "requirement without id")
 
 print(f"contract checks ok: schemaVersion {VERSION} on {seen['report']} reports ({seen['forest']} forest), "
       f"{seen['failure']} failures and {seen['checkplan']} checkplan certificates; exit codes as documented; "
-      f"8 planted defects rejected; {CROSS}")
+      f"13 planted defects rejected; {PRD_EXAMPLE} valid prd-dag input; {CROSS}")

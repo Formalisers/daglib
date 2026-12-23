@@ -1,0 +1,54 @@
+{
+  "name": "Example: a small website launch",
+  "requirements": [
+    {
+      "id": "WEB-001",
+      "title": "Agree the page list",
+      "status": "done",
+      "prioritization": { "effort": 1 },
+      "doneCheck": { "kind": "command", "ref": "test -s pages.txt" }
+    },
+    {
+      "id": "WEB-002",
+      "title": "Write the copy",
+      "status": "in-progress",
+      "dependsOn": ["WEB-001"],
+      "owner": "agent",
+      "prioritization": { "effort": 3 },
+      "doneCheck": { "kind": "command", "ref": "test -s copy/index.md" }
+    },
+    {
+      "id": "WEB-003",
+      "title": "Build the templates",
+      "status": "not-started",
+      "dependsOn": ["WEB-001"],
+      "prioritization": { "effort": 5 },
+      "doneCheck": { "kind": "command", "ref": "make templates" }
+    },
+    {
+      "id": "WEB-004",
+      "title": "Domain and certificate",
+      "status": "blocked",
+      "blockedBy": "registrar transfer pending",
+      "blockerKind": "external",
+      "prioritization": { "effort": 1 },
+      "doneCheck": { "kind": "command", "ref": "curl -fsI https://example.invalid/" }
+    },
+    {
+      "id": "WEB-005",
+      "title": "Launch",
+      "status": "planned",
+      "dependsOn": ["WEB-002", "WEB-003"],
+      "blockedBy": ["WEB-004"],
+      "due": "2027-03-01",
+      "prioritization": { "effort": 1 },
+      "doneCheck": { "kind": "command", "ref": "curl -fs https://example.invalid/ | grep -q Welcome" }
+    },
+    {
+      "id": "WEB-006",
+      "title": "Newsletter sign-up",
+      "status": "deferred",
+      "dependsOn": ["WEB-005"]
+    }
+  ]
+}

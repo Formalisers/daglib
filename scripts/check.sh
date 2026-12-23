@@ -10,7 +10,9 @@
 #      with every non-canonical status spelling listed
 #   5. contract: every fixture output validates against
 #      docs/contract/*.schema.json with the pinned schemaVersion and exit
-#      codes; the built binaries link libc only (a minimal runtime image
+#      codes; examples/prd/example.prd.json validates against
+#      docs/contract/prd-input.schema.json and runs through prd-dag;
+#      the built binaries link libc only (a minimal runtime image
 #      that copies checkplan in has nothing else)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -44,7 +46,7 @@ tests/width/check.py .lake/build/bin/prd-dag 300
 echo "== feynman: workflow-diagram invariant fixtures, schema, renderer"
 tests/feynman/check.py .lake/build/bin/feynman-check
 
-echo "== contract: docs/contract schemas against every fixture output"
+echo "== contract: docs/contract schemas against every fixture output, and the prd.json input example"
 tests/contract/check.py .lake/build/bin/prd-dag .lake/build/bin/checkplan
 
 echo "== contract: the binaries link libc only"

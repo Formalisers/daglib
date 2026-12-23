@@ -1,0 +1,317 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/daglib/docs/contract/prd-input.schema.json",
+  "title": "prd.json as prd-dag reads it",
+  "description": "Requirements as data: one object per requirement under `requirements`. This schema lists exactly the keys prd-dag (DAGlibTools/PrdDag.lean and the adapters it imports) and tools/gantt.py read; every other key is ignored, except that an unlisted key whose name contains depend, block, prereq, requires, predecessor or upstream fails the run (exit 1), and under --today an unlisted key containing due, deadline or target does too. A file valid here runs with no flags: a requirement with work left must carry prioritization.effort (else pass --default-duration N), and its status must be a spelling prd-dag knows (else pass --allow-unknown-status).",
+  "type": "object",
+  "required": [
+    "requirements"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Plan name, echoed as the report's `name` and used as the Gantt title."
+    },
+    "requirements": {
+      "description": "Either an array of requirements, or a phased object whose array-valued entries are arrays of requirements (non-array entries are ignored).",
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/requirement"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "if": {
+              "type": "array"
+            },
+            "then": {
+              "items": {
+                "$ref": "#/$defs/requirement"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "phases": {
+      "type": "array",
+      "description": "Optional refinement levels (DAGlibTools/LevelMap.lean): each phase may give id, name or title, status, prioritization.effort, dependency keys and `requirements` (ids of its members). Reported, with MECE certificates, under the report's levels.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "idRefs": {
+      "description": "One requirement id, or a list of them. Every entry must be an id in the file (else exit 1, unless --allow-external, which keeps the requirement out of `ready`).",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "blockerRefs": {
+      "description": "A blocker: an id, free text, an object (its `id` if it has one), or a list of these. Text naming known ids gives edges to them; text naming no id is an external blocker, listed under `externalBlockers`, and keeps the requirement out of `ready`. `false` and null mean none.",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "object"
+            ]
+          }
+        },
+        {
+          "type": "boolean",
+          "enum": [
+            false
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "isoDate": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "requirement": {
+      "type": "object",
+      "required": [
+        "id",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within the file (a duplicate fails the run)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Not read by prd-dag; tools/gantt.py labels the bar with it."
+        },
+        "status": {
+          "description": "Canonical spellings, mapped to a phase by DAGlibTools/StatusMap.lean: not-started, pending, planned (pending); in-progress, ongoing (active); completed, done, delivered (done: only done unblocks dependants); deferred (parked); blocked (pending, held); superseded, superseded-by-<id>, cancelled (dropped). Done, parked and dropped carry no remaining work. Other spellings in the table are accepted and listed under `nonCanonicalStatuses`; an unknown one fails the run.",
+          "oneOf": [
+            {
+              "type": "string",
+              "enum": [
+                "not-started",
+                "pending",
+                "planned",
+                "in-progress",
+                "ongoing",
+                "completed",
+                "done",
+                "delivered",
+                "deferred",
+                "blocked",
+                "superseded",
+                "cancelled"
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "^superseded-by-.+$"
+            }
+          ]
+        },
+        "prioritization": {
+          "type": "object",
+          "properties": {
+            "effort": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Duration in effort units (WSJF job size). The schedule's only duration."
+            }
+          },
+          "additionalProperties": true
+        },
+        "dependsOn": {
+          "$ref": "#/$defs/idRefs"
+        },
+        "depends_on": {
+          "$ref": "#/$defs/idRefs"
+        },
+        "dependencies": {
+          "$ref": "#/$defs/idRefs"
+        },
+        "blocks": {
+          "$ref": "#/$defs/idRefs",
+          "description": "Reverse edge: X.blocks = [Y] means Y depends on X."
+        },
+        "blockedBy": {
+          "$ref": "#/$defs/blockerRefs"
+        },
+        "blocked_by": {
+          "$ref": "#/$defs/blockerRefs"
+        },
+        "blockedOn": {
+          "$ref": "#/$defs/blockerRefs"
+        },
+        "blocker": {
+          "$ref": "#/$defs/blockerRefs"
+        },
+        "blockers": {
+          "$ref": "#/$defs/blockerRefs"
+        },
+        "blockedReason": {
+          "$ref": "#/$defs/blockerRefs"
+        },
+        "blockerFinding": {
+          "$ref": "#/$defs/blockerRefs"
+        },
+        "prerequisite": {
+          "$ref": "#/$defs/blockerRefs"
+        },
+        "prerequisites": {
+          "$ref": "#/$defs/blockerRefs"
+        },
+        "externalDependsOn": {
+          "$ref": "#/$defs/blockerRefs"
+        },
+        "dependencyNote": {
+          "description": "Prose about dependencies; never read as one."
+        },
+        "blockerKind": {
+          "type": "string",
+          "enum": [
+            "agent",
+            "owner-gated",
+            "owner-fact",
+            "partner",
+            "external"
+          ],
+          "description": "Who can clear the blocker. With `owner`, sets the resource class used by `readyBy` / `waitingOnBy` (DAGlibTools/ClassMap.lean)."
+        },
+        "owner": {
+          "description": "Who does the work; a string is classed by DAGlibTools/ClassMap.lean (owner, agent, partner, external)."
+        },
+        "due": {
+          "$ref": "#/$defs/isoDate",
+          "description": "Read only under --today (also: deadline, dueDate, targetDate, target_date). Verdict ok / atRisk / missed per deadline."
+        },
+        "deadline": {
+          "$ref": "#/$defs/isoDate"
+        },
+        "dueDate": {
+          "$ref": "#/$defs/isoDate"
+        },
+        "targetDate": {
+          "$ref": "#/$defs/isoDate"
+        },
+        "target_date": {
+          "$ref": "#/$defs/isoDate"
+        },
+        "phase": {
+          "description": "The phase (refinement level) this requirement belongs to."
+        },
+        "subtasks": {
+          "$ref": "#/$defs/subItems"
+        },
+        "children": {
+          "$ref": "#/$defs/subItems"
+        },
+        "doneCheck": {
+          "type": "object",
+          "description": "A machine-checkable done test. Not read by prd-dag: it is how a standardiser makes `done` checkable rather than asserted. kind `command`: ref is a shell command that exits 0 exactly when the requirement is done.",
+          "required": [
+            "kind",
+            "ref"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string"
+            },
+            "ref": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true,
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "not-started",
+              "pending",
+              "planned",
+              "in-progress",
+              "ongoing",
+              "blocked"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "prioritization"
+        ],
+        "properties": {
+          "prioritization": {
+            "required": [
+              "effort"
+            ]
+          }
+        }
+      }
+    },
+    "subItems": {
+      "description": "Members of this requirement: objects with a string id, optional status and prioritization.effort (or effort).",
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}
